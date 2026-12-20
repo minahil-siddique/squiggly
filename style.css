@@ -261,7 +261,7 @@ input[type="range"]::-moz-range-thumb {
   background: #fff;
 }
 #hex.wrong { border-color: #e0336e; }
-#own-colour { font-size: 13px; color: var(--plum-soft); }
+#own-colour, .note { font-size: 13px; color: var(--plum-soft); }
 .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px 5px; min-height: 22px; }
 .dots button {
   aspect-ratio: 1;
@@ -283,7 +283,9 @@ input[type="range"]::-moz-range-thumb {
 #layer-list li.active { background: linear-gradient(#fff3c2, var(--lemon)); box-shadow: 0 3px 0 var(--lemon-edge); }
 #layer-list .name { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 14px; min-width: 0; }
 #layer-list .thumb { height: 34px; max-width: 46px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #dfc8e6; }
-#layer-list .actions { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; padding-bottom: 4px; }
+#layer-list .actions { grid-column: 1 / -1; display: flex; gap: 5px; justify-content: flex-end; padding-bottom: 4px; }
+#layer-list .actions .key { padding: 0 8px 0 3px; gap: 2px; font-size: 12.5px; }
+#layer-list.single .actions .key:not(:last-child) { display: none; }
 
 #tabs { display: none; }
 
@@ -429,7 +431,7 @@ dialog .key { padding: 0 16px; }
 @media (max-width: 374px) {
   #mascot-button { display: none; }
 }
-@media (max-height: 560px) {
+@media (max-height: 560px) and (min-width: 640px) {
   #app {
     grid-template: "top top" auto ". ." 1fr "controls tabs" auto / minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;

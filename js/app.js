@@ -331,9 +331,12 @@ const fillAt = (pt) => {
   endPaint();
 };
 
+const onePixel = makeCanvas(1, 1).getContext('2d', { willReadFrequently: true });
 const pickAt = (pt) => {
   if (pt.x < 0 || pt.y < 0 || pt.x >= drawing.width || pt.y >= drawing.height) return;
-  const [r, g, b] = viewCtx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
+  // Read from a copy of one pixel, because reading the big canvas slows it down.
+  onePixel.drawImage(view, -Math.floor(pt.x), -Math.floor(pt.y));
+  const [r, g, b] = onePixel.getImageData(0, 0, 1, 1).data;
   setColour(rgbToHsv([r, g, b]));
 };
 
@@ -643,10 +646,19 @@ const moveLayer = (layer, by) => {
   setLayers(order, layer);
 };
 
+// There is always one layer, so deleting the last one leaves a fresh, empty one.
 const deleteLayer = (layer) => {
   const i = drawing.layers.indexOf(layer);
   const rest = drawing.layers.filter((l) => l !== layer);
+  if (!rest.length) rest.push(drawing.createLayer('Layer 1'));
   setLayers(rest, rest[Math.max(0, i - 1)]);
+  toast(`${layer.name} deleted. Undo brings it back.`);
+};
+
+const wordKey = (icon, word, label, onclick, disabled) => {
+  const b = iconKey(icon, label, onclick, disabled);
+  b.append(word);
+  return b;
 };
 
 const showLayers = () => {
@@ -677,14 +689,16 @@ const showLayers = () => {
       const actions = document.createElement('div');
       actions.className = 'actions';
       actions.append(
-        iconKey('up', 'Move layer up', () => moveLayer(layer, 1), i === layers.length - 1),
-        iconKey('down', 'Move layer down', () => moveLayer(layer, -1), i === 0),
-        iconKey('trash', 'Delete layer', () => deleteLayer(layer), layers.length === 1),
+        wordKey('up', 'Up', 'Move layer up', () => moveLayer(layer, 1), i === layers.length - 1),
+        wordKey('down', 'Down', 'Move layer down', () => moveLayer(layer, -1), i === 0),
+        wordKey('trash', 'Delete', 'Delete layer', () => deleteLayer(layer)),
       );
       row.append(actions);
     }
     return row;
   }));
+  // Moving only means something with two layers or more.
+  $('layer-list').classList.toggle('single', layers.length === 1);
   $('layer-add').disabled = layers.length >= MAX_LAYERS;
   $('layer-opacity').value = active.opacity * 100;
   $('layer-opacity-value').textContent = `${Math.round(active.opacity * 100)}%`;

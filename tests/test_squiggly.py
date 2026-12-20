@@ -295,8 +295,23 @@ def test_layers(s):
     s.click_in("layers", '#layers [aria-label="Delete layer"]')
     s.check("delete layer", s.js("drawing.layers.length") == 1)
     s.page.click("#undo")
+    s.check("deleting says so", "deleted" in s.page.inner_text("#toast"))
     s.check("undo brings the layer back", s.js("drawing.layers.length") == 2 and s.ink() == ink)
     s.close_panel()
+
+
+def test_last_layer(s):
+    s.wipe()
+    s.tool("pen")
+    s.draw(*WAVE)
+    ink = s.ink()
+    s.open_panel("layers")
+    s.check("no arrows when there is nothing to move past", not s.page.locator('#layers [aria-label="Move layer up"]').is_visible())
+    s.page.click('#layers [aria-label="Delete layer"]')
+    s.check("the bin also empties the only layer", s.ink()[0] == 0 and s.js("drawing.layers.length") == 1)
+    s.close_panel()
+    s.page.click("#undo")
+    s.check("undo brings the only layer back", s.ink() == ink)
 
 
 def test_paper_and_colour(s):
@@ -442,7 +457,7 @@ DESKTOP = {"viewport": {"width": 1440, "height": 900}}
 PHONE = {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobile": True, "device_scale_factor": 2}
 
 
-SCREENS = [(360, 640), (740, 360), (844, 390), (915, 412), (768, 1024), (1024, 768), (1200, 800), (1250, 700), (1280, 720), (1366, 768), (1920, 1080)]
+SCREENS = [(360, 640), (477, 504), (740, 360), (844, 390), (915, 412), (768, 1024), (1024, 768), (1200, 800), (1250, 700), (1280, 720), (1366, 768), (1920, 1080)]
 
 
 def run_screens(url):
@@ -488,7 +503,7 @@ def run(url, label, context):
         browser = p.chromium.launch()
         s = Site(browser, url, label, **context)
         s.shot("start")
-        for test in [test_layout, test_premium, test_brushes, test_finishes, test_tools, test_undo, test_sliders, test_layers, test_paper_and_colour, test_sound]:
+        for test in [test_layout, test_premium, test_brushes, test_finishes, test_tools, test_undo, test_sliders, test_layers, test_last_layer, test_paper_and_colour, test_sound]:
             test(s)
         (test_touch if label == "phone" else test_desktop_extras)(s)
         test_saving(s)
