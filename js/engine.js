@@ -405,7 +405,8 @@ const BRUSHES = [
       for (let i = 0; i < 9; i++) {
         const a = s.random() * Math.PI * 2;
         const r = (w / 2) * s.random();
-        disc(s.ctx, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, Math.min(0.5 + s.random() * 1.3, w / 12));
+        // Dots grow with the brush, so big paper gets the same spray.
+        disc(s.ctx, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, Math.max(0.5, w * (0.008 + s.random() * 0.022)));
       }
     },
   },
