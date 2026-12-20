@@ -12,7 +12,8 @@ A cute sketching website with 3D toy tools, real-feeling brushes and shiny paint
 - **13 finishes:** matte, glossy, metallic, gold, silver, glitter, hologram, neon glow and pastel, plus rose gold, galaxy, rainbow and pearl in Premium
 - **Tools:** eraser, smudge, fill, line, box, circle, triangle, colour picker, and eight 3D stickers in Premium
 - **Any colour:** a full colour square, colour codes, eight palettes and recent colours
-- **Up to 10 layers**, undo and redo, zoom, paper colours and textures, and PNG download
+- **Up to 10 layers**, undo and redo, zoom, and paper colours and textures
+- **PNG download** at 2400 × 1800 pixels on a computer (prints at 8 × 6 inches, 300 dpi) and 1600 × 1200 on a phone
 - Saves by itself in the browser, and can be installed on a phone and used offline
 - Works with a mouse, a finger or a pen with pressure
 

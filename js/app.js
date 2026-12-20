@@ -76,6 +76,8 @@ const tool = () => ALL_TOOLS.find((t) => t.id === settings.tool);
 const finish = () => FINISHES.find((f) => f.id === settings.finish);
 const hex = () => rgbToHex(hsvToRgb(settings.colour));
 const size = () => settings.sizes[tool().id] ?? tool().size ?? 10;
+// Sizes are chosen for a 1600 pixel paper, and grow with bigger paper.
+const paintSize = () => (size() * Math.max(drawing.width, drawing.height)) / 1600;
 const opacity = () => settings.opacities[tool().id] ?? 1;
 
 let toastTimer;
@@ -219,7 +221,7 @@ const beginPaint = (pt) => {
   }
   const shape = SHAPES.includes(current.id);
   const brush = shape || current.id === 'fill' ? SHAPE_PEN : current;
-  stroke.begin({ brush, finish: current === ERASER ? FINISHES[0] : finish(), hex: hex(), size: size() });
+  stroke.begin({ brush, finish: current === ERASER ? FINISHES[0] : finish(), hex: hex(), size: paintSize() });
   action = { kind: shape ? 'shape' : 'stroke', layer, opacity: opacity(), start: pt };
   if (!shape) stroke.start(pt);
 };
@@ -227,14 +229,14 @@ const beginPaint = (pt) => {
 const movePaint = (pt, straight) => {
   if (action.kind === 'smudge') {
     const { last, layer } = action;
-    const steps = Math.ceil(Math.hypot(pt.x - last.x, pt.y - last.y) / Math.max(1, size() * 0.08));
+    const steps = Math.ceil(Math.hypot(pt.x - last.x, pt.y - last.y) / Math.max(1, paintSize() * 0.08));
     let from = last;
     for (let i = 1; i <= steps; i++) {
       const to = { x: mix(last.x, pt.x, i / steps), y: mix(last.y, pt.y, i / steps) };
-      smudgeStep(layer.ctx, from, to, size(), 0.92 * opacity());
+      smudgeStep(layer.ctx, from, to, paintSize(), 0.92 * opacity());
       from = to;
     }
-    const r = size();
+    const r = paintSize();
     const area = unionRect({ x: last.x - r, y: last.y - r, w: r * 2, h: r * 2 }, { x: pt.x - r, y: pt.y - r, w: r * 2, h: r * 2 });
     action.dirty = unionRect(action.dirty, area);
     action.last = pt;
@@ -278,7 +280,7 @@ const paintFrame = () => {
   if (action.kind === 'sticker') {
     if (!action.end) return;
     const { layer, end, picture } = action;
-    const d = size();
+    const d = paintSize();
     const spot = growRect({ x: end.x - d / 2, y: end.y - d / 2, w: d, h: d }, 1, drawing.width, drawing.height);
     const rect = unionRect(action.total, spot);
     restoreBase(layer, rect);
@@ -445,7 +447,7 @@ const moveRing = (e) => {
   const sized = tool().size && e.pointerType !== 'touch';
   $('ring').hidden = !sized;
   if (!sized) return;
-  const d = Math.max(size() * camera.zoom, 4);
+  const d = Math.max(paintSize() * camera.zoom, 4);
   $('ring').style.width = $('ring').style.height = `${d}px`;
   $('ring').style.transform = `translate(${e.clientX - d / 2}px, ${e.clientY - d / 2}px)`;
 };
@@ -799,7 +801,7 @@ const savePicture = () => {
     link.download = 'squiggly.png';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    toast('Picture saved to your downloads');
+    toast(`Picture saved to your downloads, ${drawing.width} by ${drawing.height} pixels`);
   });
 };
 
@@ -991,8 +993,10 @@ const connect = () => {
 // ---------- Start ----------
 
 const newDrawing = () => {
+  // Big enough to print on a computer, smaller on phones to save memory.
+  const [long, short] = coarse ? [1600, 1200] : [2400, 1800];
   const upright = innerHeight > innerWidth;
-  const fresh = new Drawing(upright ? 1200 : 1600, upright ? 1600 : 1200);
+  const fresh = new Drawing(upright ? short : long, upright ? long : short);
   fresh.active = fresh.createLayer();
   fresh.layers.push(fresh.active);
   return fresh;

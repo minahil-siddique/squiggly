@@ -55,7 +55,7 @@ class Site:
         self.page.wait_for_function("!unsaved && !saving", timeout=15000)
 
     def ink(self):
-        """Number of painted pixels on the active layer, and a value that changes with any pixel."""
+        """Painted area on the active layer, counted as on a 1600 pixel paper, and a value that changes with any pixel."""
         return self.js("""() => {
           const d = drawing.active.ctx.getImageData(0, 0, drawing.width, drawing.height).data;
           let n = 0, hash = 0;
@@ -63,7 +63,7 @@ class Site:
             if (d[i + 3] > 8) n++;
             hash = (Math.imul(hash, 31) + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11) | 0;
           }
-          return [n, hash];
+          return [Math.round(n * (1600 / Math.max(drawing.width, drawing.height)) ** 2), hash];
         }""")
 
     def point(self, fx, fy):
@@ -85,6 +85,8 @@ class Site:
         tab = self.page.locator(f'#tabs [data-sheet="{panel}"]')
         if tab.is_visible() and not self.page.locator(f"#{panel}").is_visible():
             tab.click()
+            # Positions are only right once the panel has finished popping open.
+            self.js("() => Promise.all(document.getAnimations().map(a => a.finished)).then(() => true)")
 
     def close_panel(self):
         self.js("() => showSheet(null)")
@@ -358,6 +360,8 @@ def test_saving(s):
         s.page.click("#save-button")
     data = Path(info.value.path()).read_bytes()
     width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    long = 1600 if s.label == "phone" else 2400
+    s.check("the picture is big enough for its device", max(width, height) == long, (width, height))
     s.check("save picture makes a full-size PNG", data[:4] == b"\x89PNG" and [width, height] == s.js("[drawing.width, drawing.height]"), (info.value.suggested_filename, width, height))
 
 
