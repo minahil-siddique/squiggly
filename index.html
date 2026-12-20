@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Squiggly</title>
+  <meta name="description" content="A cute sketching website with real-feeling brushes, shiny finishes and every colour.">
+  <meta name="theme-color" content="#cfe4ff">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage" aria-label="Drawing paper">
+    <canvas id="view"></canvas>
+    <p id="hint">Pick a toy and start drawing</p>
+    <div id="ring" hidden></div>
+  </main>
+
+  <div id="app">
+    <header id="top" class="panel">
+      <button id="mascot-button" class="plain" aria-label="Say hi to Squiggly"><canvas id="mascot"></canvas></button>
+      <h1>Squiggly</h1>
+      <span id="status" role="status">Saved</span>
+      <div id="zoom" class="row">
+        <button class="key" id="zoom-out" aria-label="Zoom out"><canvas data-icon="minus"></canvas></button>
+        <output id="zoom-value">100%</output>
+        <button class="key" id="zoom-in" aria-label="Zoom in"><canvas data-icon="plus"></canvas></button>
+        <button class="key" id="zoom-fit" aria-label="Fit paper on screen"><canvas data-icon="fit"></canvas></button>
+      </div>
+      <div class="row">
+        <button class="key" id="paper-button" aria-label="Paper"><canvas data-icon="paper"></canvas></button>
+        <button class="key" id="clear-button" aria-label="Clear"><canvas data-icon="clear"></canvas></button>
+        <button class="key" id="sound-button" aria-label="Button sounds" aria-pressed="true"><canvas data-icon="sound"></canvas></button>
+        <button class="key" id="premium-button" aria-label="Premium"><canvas data-icon="crown"></canvas></button>
+        <button class="key main" id="save-button" aria-label="Save picture"><canvas data-icon="save"></canvas><span>Save picture</span></button>
+      </div>
+    </header>
+
+    <section id="tools" class="panel sheet" aria-label="Brushes and tools">
+      <h2>Brushes</h2>
+      <div id="brush-list" class="toys"></div>
+      <h2>Tools</h2>
+      <div id="tool-list" class="toys"></div>
+      <label class="switch"><input type="checkbox" id="filled"> Fill shapes with colour</label>
+      <h2>Stickers</h2>
+      <div id="sticker-list" class="toys"></div>
+    </section>
+
+    <section id="finishes" class="panel sheet" aria-label="Finishes">
+      <h2>Finish</h2>
+      <div id="finish-list"></div>
+    </section>
+
+    <div id="controls" class="panel">
+      <div class="row">
+        <button class="key" id="undo" aria-label="Undo"><canvas data-icon="undo"></canvas></button>
+        <button class="key" id="redo" aria-label="Redo"><canvas data-icon="redo"></canvas></button>
+      </div>
+      <canvas id="sample" width="300" height="104" role="img" aria-label="Sample of your brush"></canvas>
+      <label class="slider">Size <output id="size-value"></output><input type="range" id="size" min="0" max="100" step="0.5"></label>
+      <label class="slider">Strength <output id="opacity-value"></output><input type="range" id="opacity" min="5" max="100"></label>
+    </div>
+
+    <div id="side">
+      <section id="colours" class="panel sheet" aria-label="Colour">
+        <h2>Colour</h2>
+        <div id="shade" tabindex="0" role="slider" aria-label="Shade. Left and right change how strong, up and down change how bright"><i></i></div>
+        <input type="range" id="hue" min="0" max="359.9" step="0.1" aria-label="Hue">
+        <div class="row">
+          <span id="swatch"></span>
+          <input type="text" id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code">
+          <button class="key" id="pick-button" aria-label="Pick a colour from the paper"><canvas data-icon="pick"></canvas></button>
+        </div>
+        <p id="own-colour" hidden></p>
+        <select id="palette" aria-label="Palette"></select>
+        <div id="palette-list" class="dots"></div>
+        <h3>Recent</h3>
+        <div id="recent-list" class="dots"></div>
+      </section>
+
+      <section id="layers" class="panel sheet" aria-label="Layers">
+        <div class="row heading">
+          <h2>Layers</h2>
+          <button class="key" id="layer-add" aria-label="Add layer"><canvas data-icon="plus"></canvas></button>
+        </div>
+        <ol id="layer-list"></ol>
+        <label class="slider">Layer strength <output id="layer-opacity-value"></output><input type="range" id="layer-opacity" min="0" max="100"></label>
+      </section>
+    </div>
+
+    <nav id="tabs" class="panel" aria-label="Panels">
+      <button class="plain" data-sheet="tools"><canvas data-icon="brush"></canvas>Brushes</button>
+      <button class="plain" data-sheet="finishes"><canvas data-icon="finishes"></canvas>Finish</button>
+      <button class="plain" data-sheet="colours"><canvas data-icon="palette"></canvas>Colour</button>
+      <button class="plain" data-sheet="layers"><canvas data-icon="layers"></canvas>Layers</button>
+    </nav>
+  </div>
+
+  <dialog id="paper-dialog" aria-label="Paper">
+    <h2>Paper</h2>
+    <div id="paper-colours" class="dots"></div>
+    <label class="slider">Any colour <input type="color" id="paper-colour"></label>
+    <h3>Texture</h3>
+    <div id="paper-textures" class="choices"></div>
+    <form method="dialog"><button class="key main">Done</button></form>
+  </dialog>
+
+  <dialog id="clear-dialog" aria-label="Clear">
+    <h2>Clear what?</h2>
+    <p>You can undo this if you change your mind.</p>
+    <form method="dialog" class="choices">
+      <button class="key" value="layer">Just this layer</button>
+      <button class="key danger" value="all">Everything</button>
+      <button class="key main" value="">Keep my drawing</button>
+    </form>
+  </dialog>
+
+  <dialog id="premium-dialog" aria-label="Premium">
+    <h2>Squiggly Premium</h2>
+    <p>Four dreamy finishes and eight 3D stickers.</p>
+    <canvas id="premium-preview" width="640" height="400" role="img" aria-label="Rose gold, galaxy, rainbow and pearl paint, with the eight stickers"></canvas>
+    <p id="premium-on" hidden>Premium is open on this browser. Have fun!</p>
+    <div id="premium-off">
+      <a class="key main" id="premium-buy" target="_blank" rel="noopener">Get Premium</a>
+      <p id="premium-soon">Premium opens soon.</p>
+      <form id="premium-form">
+        <label for="premium-code">Already have a code?</label>
+        <div class="row">
+          <input type="text" id="premium-code" autocomplete="off" spellcheck="false" placeholder="Type your code">
+          <button class="key">Unlock</button>
+        </div>
+        <p id="premium-wrong" role="alert" hidden>That code did not work. Check every letter and try again.</p>
+      </form>
+    </div>
+    <form method="dialog"><button class="key" autofocus>Back to drawing</button></form>
+  </dialog>
+
+  <div id="toast" role="alert"></div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/drawing.js"></script>
+  <script src="js/toys.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
