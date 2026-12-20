@@ -1017,5 +1017,6 @@ const start = async () => {
 
 start();
 
-// Lets people install Squiggly on a phone and draw without internet.
-if (location.protocol === 'https:') navigator.serviceWorker?.register('sw.js');
+// Lets people install Squiggly on a phone and draw without internet. Some
+// browsers block this, and then Squiggly simply needs the internet to open.
+if (location.protocol === 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {});
