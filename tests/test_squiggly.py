@@ -120,24 +120,10 @@ class Site:
 WAVE = [(0.2, 0.5), (0.35, 0.35), (0.5, 0.5), (0.65, 0.65), (0.8, 0.5)]
 
 
-def test_premium(s):
+def test_stickers(s):
     s.click_in("finishes", '#finish-list [data-id="galaxy"]')
-    s.check("a locked finish opens Premium and stays locked", s.page.locator("#premium-dialog").is_visible() and s.js("settings.finish") == "matte")
-    s.shot("premium")
-    s.page.fill("#premium-code", "WRONG")
-    s.page.click("#premium-form button")
-    s.page.wait_for_selector("#premium-wrong", state="visible")
-    s.check("a wrong code unlocks nothing", not s.js("settings.premium"))
-    # Use a throwaway code here, so the real one is never written down.
-    s.js("""async () => {
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('TEST-CODE'));
-      SHOP.codeHash = [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
-    }""")
-    s.page.fill("#premium-code", " test-code ")
-    s.page.click("#premium-form button")
-    s.page.wait_for_selector("#premium-on", state="visible")
-    s.check("the right code unlocks Premium", s.js("settings.premium"))
-    s.page.keyboard.press("Escape")
+    s.check("every finish is free to use", s.js("settings.finish") == "galaxy" and s.page.locator("dialog[open]").count() == 0)
+    s.click_in("finishes", '#finish-list [data-id="matte"]')
     looks = set()
     for sticker in s.js("STICKERS.map(x => x.id)"):
         s.wipe()
@@ -354,7 +340,7 @@ def test_saving(s):
     s.page.reload()
     s.page.wait_for_selector("#layer-list li", state="attached")
     same = s.js("drawing.layers.map(l => [l.name, l.opacity, l.visible])") == layers
-    s.check("refresh keeps layers, paper and tool", same and s.js("settings.tool") == tool and s.js("settings.premium") and s.js("drawing.paper.colour") == "#2c2350")
+    s.check("refresh keeps layers, paper and tool", same and s.js("settings.tool") == tool and s.js("drawing.paper.colour") == "#2c2350")
     s.check("refresh keeps the drawing", abs(s.ink()[0] - before[0]) < 20, (before[0], s.ink()[0]))
     with s.page.expect_download() as info:
         s.page.click("#save-button")
@@ -507,7 +493,7 @@ def run(url, label, context):
         browser = p.chromium.launch()
         s = Site(browser, url, label, **context)
         s.shot("start")
-        for test in [test_layout, test_premium, test_brushes, test_finishes, test_tools, test_undo, test_sliders, test_layers, test_last_layer, test_paper_and_colour, test_sound]:
+        for test in [test_layout, test_stickers, test_brushes, test_finishes, test_tools, test_undo, test_sliders, test_layers, test_last_layer, test_paper_and_colour, test_sound]:
             test(s)
         (test_touch if label == "phone" else test_desktop_extras)(s)
         test_saving(s)

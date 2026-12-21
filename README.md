@@ -9,8 +9,8 @@ A cute sketching website with 3D toy tools, real-feeling brushes and shiny paint
 ## What it does
 
 - **10 brushes:** pencil, ink pen, calligraphy, marker, paint brush, watercolour, crayon, chalk, airbrush and spray paint
-- **13 finishes:** matte, glossy, metallic, gold, silver, glitter, hologram, neon glow and pastel, plus rose gold, galaxy, rainbow and pearl in Premium
-- **Tools:** eraser, smudge, fill, line, box, circle, triangle, colour picker, and eight 3D stickers in Premium
+- **13 finishes:** matte, glossy, metallic, gold, silver, glitter, hologram, neon glow, pastel, rose gold, galaxy, rainbow and pearl
+- **Tools:** eraser, smudge, fill, line, box, circle, triangle, colour picker and eight 3D stickers
 - **Any colour:** a full colour square, colour codes, eight palettes and recent colours
 - **Up to 10 layers**, undo and redo, zoom, and paper colours and textures
 - **PNG download** at 2400 × 1800 pixels on a computer (prints at 8 × 6 inches, 300 dpi) and 1600 × 1200 on a phone
@@ -48,7 +48,6 @@ python tests/test_squiggly.py
 ## Good to know
 
 - Clearing browser data also clears the saved drawing, so download pictures you want to keep.
-- The Premium lock runs in the browser. It keeps honest visitors honest, but it is not strong protection.
 - It has been tested in Chromium, not yet in Safari or Firefox.
 
 ## Credits

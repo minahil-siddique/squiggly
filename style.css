@@ -165,8 +165,7 @@ a.key { text-decoration: none; width: 100%; }
 #sticker-list canvas:first-child { width: 36px; height: 36px; }
 #sticker-list button { font-size: 11px; }
 .toys button, #finish-list button { position: relative; }
-#app .lock { position: absolute; top: -5px; right: -4px; width: 19px; height: 19px; margin: 0; background: none; box-shadow: none; transform: none; }
-.premium .lock, .no-3d #sticker-list { display: none; }
+.no-3d #sticker-list { display: none; }
 .switch { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; }
 .switch input { width: 20px; height: 20px; accent-color: var(--strawberry); }
 
@@ -328,19 +327,6 @@ dialog .key { padding: 0 16px; }
   transition: 0.25s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-#premium-preview { width: 100%; border: 2px solid #f1e0f6; border-radius: 18px; background: #fff; }
-#premium-off, #premium-form { display: grid; gap: 10px; justify-content: stretch; }
-#premium-off .row input {
-  flex: 1;
-  min-width: 0;
-  height: 42px;
-  padding: 0 12px;
-  border: 2px solid #ecd9f3;
-  border-radius: 14px;
-  background: #fff;
-}
-#premium-wrong { font-size: 13px; color: #a81f50; }
 
 /* Without 3D support the buttons show their names. */
 .no-3d [data-icon], .no-3d #mascot { display: none !important; }

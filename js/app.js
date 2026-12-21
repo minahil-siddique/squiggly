@@ -1,12 +1,5 @@
 // The interface: buttons, pointer input, zoom, layers list and autosave.
 
-// Premium. Paste the address of your shop page into `link` to start selling.
-// `codeHash` is the SHA-256 fingerprint of the code that buyers receive.
-const SHOP = {
-  link: '',
-  codeHash: '186b485cccc73f3fe9914f0018ad552b0f3033e5229744414fd8d6449d6be629',
-};
-
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const view = $('view');
@@ -33,7 +26,7 @@ const STICKERS = [
   { id: 'berry', name: 'Berry' },
   { id: 'rainbow', name: 'Rainbow' },
   { id: 'moon', name: 'Moon' },
-].map((sticker) => ({ ...sticker, size: 180, premium: true }));
+].map((sticker) => ({ ...sticker, size: 180 }));
 const ALL_TOOLS = [...BRUSHES, ...TOOLS, ...STICKERS];
 
 const PALETTES = {
@@ -62,7 +55,6 @@ const settings = {
   recent: [],
   filled: false,
   sound: true,
-  premium: false,
 };
 
 let drawing;
@@ -508,20 +500,13 @@ const step = (direction) => {
 
 // ---------- Choosing tools, finishes and colours ----------
 
-const toyButton = ({ id, name, premium }, choose) => {
+const toyButton = ({ id, name }, choose) => {
   const button = document.createElement('button');
   button.dataset.id = id;
   const icon = document.createElement('canvas');
   icon.dataset.icon = id;
   button.append(icon, name);
-  if (premium) {
-    const lock = document.createElement('canvas');
-    lock.dataset.icon = 'lock';
-    lock.className = 'lock';
-    button.append(lock);
-  }
   button.onclick = () => {
-    if (premium && !settings.premium) return showPremium();
     choose(id);
     showSheet(null);
   };
@@ -535,7 +520,7 @@ const press = (container, id) => {
 const chooseTool = (id) => {
   if (action) return;
   settings.tool = id;
-  if (!['pick', 'move', 'eraser', 'smudge'].includes(id) && !tool().premium) lastBrush = id;
+  if (!['pick', 'move', 'eraser', 'smudge'].includes(id) && !STICKERS.includes(tool())) lastBrush = id;
   press($('tools'), id);
   stage.classList.toggle('move', id === 'move');
   $('size').disabled = !tool().size;
@@ -729,40 +714,6 @@ const showSheet = (id) => {
   for (const tab of $('tabs').children) tab.setAttribute('aria-expanded', tab.dataset.sheet === id);
 };
 
-// ---------- Premium ----------
-
-// The site only knows the code's fingerprint, so the code is not in this file.
-const isPremiumCode = async (code) => {
-  const bytes = new TextEncoder().encode(code.trim().toUpperCase());
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('') === SHOP.codeHash;
-};
-
-const showLocks = () => document.body.classList.toggle('premium', settings.premium);
-
-const showPremium = () => {
-  showLocks();
-  $('premium-on').hidden = !settings.premium;
-  $('premium-off').hidden = settings.premium;
-  $('premium-buy').hidden = !SHOP.link;
-  $('premium-buy').href = SHOP.link;
-  $('premium-soon').hidden = Boolean(SHOP.link);
-
-  const preview = $('premium-preview').getContext('2d');
-  preview.clearRect(0, 0, 640, 400);
-  FINISHES.filter((f) => f.premium).forEach((f, i) => {
-    const sample = makeCanvas(160, 96);
-    paintSample(sample, BRUSHES[1], f, 40, 1);
-    preview.drawImage(sample, i * 160, 0);
-  });
-  STICKERS.forEach((sticker, i) => {
-    const picture = makeCanvas(1, 1);
-    Toys.draw(picture, sticker.id, hex());
-    preview.drawImage(picture, (i % 4) * 160 + 8, 104 + Math.floor(i / 4) * 148, 144, 144);
-  });
-  if (!$('premium-dialog').open) $('premium-dialog').showModal();
-};
-
 // ---------- Button sounds ----------
 
 let audio;
@@ -888,16 +839,6 @@ const connect = () => {
   $('sound-button').onclick = () => {
     settings.sound = !settings.sound;
     showSound();
-    saveSoon();
-  };
-  $('premium-button').onclick = showPremium;
-  $('premium-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const right = await isPremiumCode($('premium-code').value);
-    $('premium-wrong').hidden = right;
-    if (!right) return;
-    settings.premium = true;
-    showPremium();
     saveSoon();
   };
   $('mascot-button').onclick = () => Toys.hop();
@@ -1026,7 +967,6 @@ const start = async () => {
   chooseFinish(settings.finish);
   chooseTool(settings.tool);
   showSound();
-  showLocks();
   everythingChanged();
   fitPaper();
   document.fonts.ready.then(() => { if (camera.fitted) fitPaper(); });

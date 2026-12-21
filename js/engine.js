@@ -227,7 +227,6 @@ const pearlPattern = (rgb) => bandPattern((u) => {
 // shine:  a wet highlight that follows the stroke
 // glow:   a light tube with a halo
 // ownColour: the finish ignores the chosen colour
-// premium: needs the premium code
 
 const FINISHES = [
   { id: 'matte', name: 'Matte', fill: (rgb) => rgbToHex(rgb) },
@@ -249,12 +248,12 @@ const FINISHES = [
   { id: 'neon', name: 'Neon glow', fill: (rgb) => rgbToHex(rgb), glow: true },
   { id: 'pastel', name: 'Pastel', fill: (rgb) => rgbToHex(mixRgb(rgb, WHITE, 0.58)) },
   {
-    id: 'rosegold', name: 'Rose gold', bevel: 0.55, ownColour: true, premium: true,
+    id: 'rosegold', name: 'Rose gold', bevel: 0.55, ownColour: true,
     fill: () => metalPattern([[122, 58, 56], [200, 120, 112], [242, 182, 168], [255, 240, 232]]),
   },
-  { id: 'galaxy', name: 'Galaxy', fill: galaxyPattern, bevel: 0.25, ownColour: true, premium: true },
-  { id: 'rainbow', name: 'Rainbow', fill: rainbowPattern, bevel: 0.3, shine: true, ownColour: true, premium: true },
-  { id: 'pearl', name: 'Pearl', fill: pearlPattern, bevel: 0.35, shine: true, premium: true },
+  { id: 'galaxy', name: 'Galaxy', fill: galaxyPattern, bevel: 0.25, ownColour: true },
+  { id: 'rainbow', name: 'Rainbow', fill: rainbowPattern, bevel: 0.3, shine: true, ownColour: true },
+  { id: 'pearl', name: 'Pearl', fill: pearlPattern, bevel: 0.35, shine: true },
 ];
 
 const fillCache = new Map();

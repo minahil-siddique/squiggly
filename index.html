@@ -33,7 +33,6 @@
         <button class="key" id="paper-button" aria-label="Paper"><canvas data-icon="paper"></canvas></button>
         <button class="key" id="clear-button" aria-label="Clear"><canvas data-icon="clear"></canvas></button>
         <button class="key" id="sound-button" aria-label="Button sounds" aria-pressed="true"><canvas data-icon="sound"></canvas></button>
-        <button class="key" id="premium-button" aria-label="Premium"><canvas data-icon="crown"></canvas></button>
         <button class="key main" id="save-button" aria-label="Save picture"><canvas data-icon="save"></canvas><span>Save picture</span></button>
       </div>
     </header>
@@ -116,26 +115,6 @@
       <button class="key danger" value="all">Everything</button>
       <button class="key main" value="">Keep my drawing</button>
     </form>
-  </dialog>
-
-  <dialog id="premium-dialog" aria-label="Premium">
-    <h2>Squiggly Premium</h2>
-    <p>Four dreamy finishes and eight 3D stickers.</p>
-    <canvas id="premium-preview" width="640" height="400" role="img" aria-label="Rose gold, galaxy, rainbow and pearl paint, with the eight stickers"></canvas>
-    <p id="premium-on" hidden>Premium is open on this browser. Have fun!</p>
-    <div id="premium-off">
-      <a class="key main" id="premium-buy" target="_blank" rel="noopener">Get Premium</a>
-      <p id="premium-soon">Premium opens soon.</p>
-      <form id="premium-form">
-        <label for="premium-code">Already have a code?</label>
-        <div class="row">
-          <input type="text" id="premium-code" autocomplete="off" spellcheck="false" placeholder="Type your code">
-          <button class="key">Unlock</button>
-        </div>
-        <p id="premium-wrong" role="alert" hidden>That code did not work. Check every letter and try again.</p>
-      </form>
-    </div>
-    <form method="dialog"><button class="key" autofocus>Back to drawing</button></form>
   </dialog>
 
   <div id="toast" role="alert"></div>

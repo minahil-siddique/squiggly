@@ -245,11 +245,6 @@ const Toys = (() => {
       s.absarc(0.52, 0, 0.72, Math.PI * 1.5, Math.PI * 0.5, true);
       return turn(group(puff(s, CANDY.lemon, 0.3), face(-0.5, 0, 0.28, 0.95), stretch(at(star(), 0.5, 0.15, 0.1), 0.3, 0.3, 0.3)), 0, -0.1, 0.15);
     },
-    crown: () => group(
-      tube(CANDY.lemon, 0.8, 0.7, 0.55, 0, -0.35), ...[-0.62, 0, 0.62].map((x) => mesh(new THREE.ConeGeometry(0.3, 0.75, 32), CANDY.lemon, x, 0.25, 0.1)),
-      ball(CANDY.strawberry, 0.15, -0.62, 0.66, 0.1), ball(CANDY.sky, 0.15, 0, 0.66, 0.1), ball(CANDY.mint, 0.15, 0.62, 0.66, 0.1), face(0, -0.3, 0.76, 1.2),
-    ),
-    lock: () => group(at(ring(CANDY.silver, 0.42, 0.13, Math.PI), 0, 0.25), slab(CANDY.lemon, 1.4, 1.1, 0.4, 0.25).translateY(-0.32), face(0, -0.3, 0.32, 1.4)),
     up: () => arrow(CANDY.mint),
     down: () => turn(arrow(CANDY.sky), 0, 0, Math.PI),
     finishes: () => star(),
